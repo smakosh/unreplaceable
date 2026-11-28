@@ -1,0 +1,145 @@
+import { Node, Project, type Identifier, type SourceFile } from "ts-morph";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { NOUNS, VERBS } from "./vocab.js";
+
+export type Entry = { file: string; line: number; from: string; to: string };
+export type MapFile = { tool: "unreplaceable"; version: 1; renames: Entry[] };
+export type Options = {
+  cwd?: string;
+  patterns?: string[];
+  tsconfig?: string;
+  includeExports?: boolean;
+  dryRun?: boolean;
+  seed?: number;
+  mapPath?: string;
+};
+
+const DEFAULT_PATTERNS = ["src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"];
+
+function random(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+export function styled(original: string, verb: string, noun: string) {
+  if (/^[A-Z][A-Z0-9_]+$/.test(original)) return `${verb}_${noun.replace(/([a-z])([A-Z])/g, "$1_$2")}`.toUpperCase();
+  if (/^[A-Z]/.test(original)) return verb[0].toUpperCase() + verb.slice(1) + noun;
+  return verb + noun;
+}
+
+function load(opts: Options) {
+  const cwd = resolve(opts.cwd ?? process.cwd());
+  const tsconfig = resolve(cwd, opts.tsconfig ?? "tsconfig.json");
+  const useConfig = existsSync(tsconfig) && !opts.patterns?.length;
+  const project = useConfig ? new Project({ tsConfigFilePath: tsconfig }) : new Project({ compilerOptions: { allowJs: true, jsx: 4 } });
+  if (!useConfig) project.addSourceFilesAtPaths((opts.patterns?.length ? opts.patterns : DEFAULT_PATTERNS).map((p) => resolve(cwd, p)));
+  const files = project.getSourceFiles().filter((f) => !f.isDeclarationFile() && !f.getFilePath().includes("/node_modules/"));
+  return { cwd, project, files };
+}
+
+function exported(file: SourceFile) {
+  const nodes = new Set<Node>();
+  for (const decls of file.getExportedDeclarations().values()) for (const d of decls) nodes.add(d);
+  return nodes;
+}
+
+function hasBody(node: Node) {
+  return (Node.isFunctionDeclaration(node) || Node.isFunctionExpression(node) || Node.isArrowFunction(node) || Node.isMethodDeclaration(node) || Node.isConstructorDeclaration(node) || Node.isGetAccessorDeclaration(node) || Node.isSetAccessorDeclaration(node)) && !!node.getBody();
+}
+
+function targets(file: SourceFile, includeExports: boolean) {
+  const skip = includeExports ? new Set<Node>() : exported(file);
+  const out: Identifier[] = [];
+  file.forEachDescendant((node) => {
+    let name: Node | undefined;
+    if (Node.isFunctionDeclaration(node) && node.getBody()) name = node.getNameNode();
+    else if (Node.isVariableDeclaration(node) || Node.isBindingElement(node)) name = node.getNameNode();
+    else if (Node.isParameterDeclaration(node) && hasBody(node.getParent())) name = node.getNameNode();
+    if (!name || !Node.isIdentifier(name) || skip.has(node)) return;
+    const text = name.getText();
+    if (text === "this" || text.startsWith("_")) return;
+    out.push(name);
+  });
+  return out;
+}
+
+export function rename(opts: Options = {}) {
+  const { cwd, project, files } = load(opts);
+  const next = random(opts.seed ?? Date.now());
+  const taken = new Set<string>();
+  for (const f of files) f.forEachDescendant((n) => void (Node.isIdentifier(n) && taken.add(n.getText())));
+  const fresh = (original: string) => {
+    for (let i = 0; ; i++) {
+      const pick = () => NOUNS[Math.floor(next() * NOUNS.length)];
+      const base = styled(original, VERBS[Math.floor(next() * VERBS.length)], i > 20 ? pick() + pick() : pick());
+      const name = i > 200 ? `${base}${i}` : base;
+      if (!taken.has(name)) {
+        taken.add(name);
+        return name;
+      }
+    }
+  };
+  const renames: Entry[] = [];
+  for (const file of files) {
+    for (const id of targets(file, !!opts.includeExports)) {
+      if (id.wasForgotten()) continue;
+      const entry = { file: relative(cwd, file.getFilePath()), line: id.getStartLineNumber(), from: id.getText(), to: fresh(id.getText()) };
+      if (!opts.dryRun) id.rename(entry.to, { usePrefixAndSuffixText: true });
+      renames.push(entry);
+    }
+  }
+  if (!opts.dryRun) {
+    project.saveSync();
+    const mapPath = resolve(cwd, opts.mapPath ?? ".unreplaceable.json");
+    const previous: Entry[] = existsSync(mapPath) ? (JSON.parse(readFileSync(mapPath, "utf8")) as MapFile).renames : [];
+    const map: MapFile = { tool: "unreplaceable", version: 1, renames: [...previous, ...renames] };
+    writeFileSync(mapPath, JSON.stringify(map, null, 2) + "\n");
+  }
+  return renames;
+}
+
+function collapse(file: SourceFile, names: Set<string>) {
+  const edits: { node: Node; text: string }[] = [];
+  file.forEachDescendant((node) => {
+    if (Node.isBindingElement(node)) {
+      const key = node.getPropertyNameNode();
+      const name = node.getNameNode();
+      if (key && Node.isIdentifier(name) && key.getText() === name.getText() && names.has(name.getText())) {
+        const init = node.getInitializer();
+        edits.push({ node, text: `${node.getDotDotDotToken() ? "..." : ""}${name.getText()}${init ? ` = ${init.getText()}` : ""}` });
+      }
+    } else if (Node.isPropertyAssignment(node)) {
+      const init = node.getInitializer();
+      if (init && Node.isIdentifier(init) && Node.isIdentifier(node.getNameNode()) && node.getName() === init.getText() && names.has(init.getText())) edits.push({ node, text: init.getText() });
+    }
+  });
+  for (const { node, text } of edits.reverse()) node.replaceWithText(text);
+}
+
+export function restore(opts: Options = {}) {
+  const { cwd, project, files } = load(opts);
+  const mapPath = resolve(cwd, opts.mapPath ?? ".unreplaceable.json");
+  if (!existsSync(mapPath)) throw new Error(`No map found at ${mapPath}. Nothing to restore.`);
+  const map = JSON.parse(readFileSync(mapPath, "utf8")) as MapFile;
+  const byFile = new Map(files.map((f) => [relative(cwd, f.getFilePath()), f]));
+  let restored = 0;
+  const names = new Set<string>();
+  for (const entry of [...map.renames].reverse()) {
+    const file = byFile.get(entry.file);
+    const id = file && targets(file, true).find((n) => n.getText() === entry.to);
+    if (!id) continue;
+    id.rename(entry.from, { usePrefixAndSuffixText: true });
+    names.add(entry.from);
+    restored++;
+  }
+  for (const file of files) collapse(file, names);
+  project.saveSync();
+  writeFileSync(mapPath, JSON.stringify({ ...map, renames: [] }, null, 2) + "\n");
+  return { restored, missing: map.renames.length - restored };
+}

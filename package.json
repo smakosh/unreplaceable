@@ -1,0 +1,24 @@
+{
+  "name": "unreplaceable",
+  "version": "0.1.0",
+  "description": "Rename your functions and variables to words that make AI coding agents nervous. Reversible.",
+  "type": "module",
+  "bin": { "unreplaceable": "dist/cli.js" },
+  "main": "dist/rename.js",
+  "types": "dist/rename.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": ["ai", "guardrails", "obfuscation", "rename", "refactor", "typescript", "javascript", "joke"],
+  "author": "Ismail Ghallou <ismai23l@hotmail.com> (https://smakosh.com)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/smakosh/unreplaceable.git" },
+  "homepage": "https://github.com/smakosh/unreplaceable#readme",
+  "bugs": "https://github.com/smakosh/unreplaceable/issues",
+  "engines": { "node": ">=18" },
+  "dependencies": { "ts-morph": "^28.0.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^7.0.2" }
+}
