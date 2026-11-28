@@ -31,7 +31,7 @@ Commit your work first. It edits files in place.
 | Option | What it does |
 | --- | --- |
 | `[globs...]` | Files to rename, e.g. `"lib/**/*.js"`. Default: the files in `./tsconfig.json`, else `src/**/*` |
-| `--dry-run` | Print the renames, touch nothing |
+| `--dry-run` | Preview, touch nothing (also with `--restore`) |
 | `--restore` | Undo everything recorded in the map file |
 | `--include-exports` | Also rename exported names. This changes your public API |
 | `--tsconfig <path>` | Load a specific tsconfig |

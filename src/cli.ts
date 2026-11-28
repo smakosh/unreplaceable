@@ -8,7 +8,7 @@ Usage
   npx unreplaceable [globs...] [options]
 
 Options
-  --dry-run          Print the renames without touching any file
+  --dry-run          Preview without touching any file (works with --restore too)
   --restore          Undo everything recorded in the map file
   --include-exports  Also rename exported functions and variables (breaks your public API)
   --tsconfig <path>  tsconfig to load (default: ./tsconfig.json, else src/**/*)
@@ -52,7 +52,7 @@ const opts = {
 try {
   if (values.restore) {
     const { restored, missing } = restore(opts);
-    console.log(`Restored ${restored} name${restored === 1 ? "" : "s"}.${missing ? ` ${missing} could not be found (renamed or deleted since?) and stay in the map.` : ""}`);
+    console.log(`${dry ? "Would restore" : "Restored"} ${restored} name${restored === 1 ? "" : "s"}.${missing ? ` ${missing} could not be found (renamed or deleted since?) and stay in the map.` : ""}`);
   } else {
     const renames = rename(opts);
     for (const r of renames) console.log(`${r.file}:${r.line}  ${r.from} -> ${r.to}`);

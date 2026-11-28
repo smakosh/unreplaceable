@@ -1,0 +1,55 @@
+
+> unreplaceable@0.1.0 prepublishOnly
+> npm test
+
+
+> unreplaceable@0.1.0 test
+> npm run build && node --test "test/*.test.mjs"
+
+
+> unreplaceable@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ renames, still compiles and runs the same, then restores byte for byte (1478.460542ms)
+✔ a glob run is restored by a bare --restore (793.825083ms)
+✔ entries that cannot be found stay in the map (833.070833ms)
+✔ --dry-run writes nothing (367.321125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3526.111459
+npm notice
+npm notice 📦  unreplaceable@0.1.0
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 2.9kB README.md
+npm notice 31B dist/cli.d.ts
+npm notice 2.3kB dist/cli.js
+npm notice 661B dist/rename.d.ts
+npm notice 6.9kB dist/rename.js
+npm notice 76B dist/vocab.d.ts
+npm notice 594B dist/vocab.js
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: unreplaceable
+npm notice version: 0.1.0
+npm notice filename: unreplaceable-0.1.0.tgz
+npm notice package size: 6.2 kB
+npm notice unpacked size: 15.6 kB
+npm notice shasum: d3778e89687724fedf3f6875eaf9f08749c0d722
+npm notice integrity: sha512-y2jAuUS3oeTAK[...]p56yl2nSiNnxQ==
+npm notice total files: 9
+npm notice
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access
+npm error code EOTP
+npm error This operation requires a one-time password.
+npm error Open this URL in your browser to authenticate:
+npm error   https://www.npmjs.com/auth/cli/***
+npm error
+npm error After authenticating, your token can be retrieved from:
+npm error   https://registry.npmjs.org/-/v1/done?authId=***
+npm error A complete log of this run can be found in: /Users/smakosh/.npm/_logs/2026-11-28T18_22_53_972Z-debug-0.log

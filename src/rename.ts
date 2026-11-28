@@ -147,12 +147,14 @@ export function restore(opts: Options = {}) {
       left.unshift(entry);
       continue;
     }
-    id.rename(entry.from, { usePrefixAndSuffixText: true });
+    if (!opts.dryRun) id.rename(entry.from, { usePrefixAndSuffixText: true });
     names.add(entry.from);
   }
-  for (const file of files) collapse(file, names);
-  project.saveSync();
-  if (left.length) writeFileSync(mapPath, JSON.stringify({ ...map, renames: left }, null, 2) + "\n");
-  else rmSync(mapPath);
+  if (!opts.dryRun) {
+    for (const file of files) collapse(file, names);
+    project.saveSync();
+    if (left.length) writeFileSync(mapPath, JSON.stringify({ ...map, renames: left }, null, 2) + "\n");
+    else rmSync(mapPath);
+  }
   return { restored: map.renames.length - left.length, missing: left.length };
 }

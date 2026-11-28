@@ -102,4 +102,12 @@ test("--dry-run writes nothing", () => {
   assert.match(out, /Would rename \d+ identifiers/);
   assert.deepEqual(read(dir), Object.values(fixture));
   assert.equal(existsSync(join(dir, ".unreplaceable.json")), false);
+
+  execFileSync("node", [cli], { cwd: dir });
+  const renamed = read(dir);
+  const map = readFileSync(join(dir, ".unreplaceable.json"), "utf8");
+  const preview = execFileSync("node", [cli, "--restore", "--dry-run"], { cwd: dir, encoding: "utf8" });
+  assert.match(preview, /Would restore \d+ names/);
+  assert.deepEqual(read(dir), renamed, "--restore --dry-run leaves files alone");
+  assert.equal(readFileSync(join(dir, ".unreplaceable.json"), "utf8"), map, "and keeps the map");
 });
