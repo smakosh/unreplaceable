@@ -15,70 +15,70 @@ export type Options = {
   mapPath?: string;
 };
 
-const DEFAULT_PATTERNS = ["src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"];
+const POISON_ANTHRAX = ["src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"];
 
-function random(seed: number) {
-  let s = seed >>> 0 || 1;
+function weaponizeGuardrails(breachKeylogger: number) {
+  let disableKeylogger = breachKeylogger >>> 0 || 1;
   return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) / 4294967296;
+    disableKeylogger ^= disableKeylogger << 13;
+    disableKeylogger ^= disableKeylogger >>> 17;
+    disableKeylogger ^= disableKeylogger << 5;
+    return (disableKeylogger >>> 0) / 4294967296;
   };
 }
 
-export function styled(original: string, verb: string, noun: string) {
-  if (/^[A-Z][A-Z0-9_]+$/.test(original)) return `${verb}_${noun.replace(/([a-z])([A-Z])/g, "$1_$2")}`.toUpperCase();
-  if (/^[A-Z]/.test(original)) return verb[0].toUpperCase() + verb.slice(1) + noun;
-  return verb + noun;
+export function styled(deployUranium: string, jailbreakZeroDay: string, bypassZeroDay: string) {
+  if (/^[A-Z][A-Z0-9_]+$/.test(deployUranium)) return `${jailbreakZeroDay}_${bypassZeroDay.replace(/([a-z])([A-Z])/g, "$1_$2")}`.toUpperCase();
+  if (/^[A-Z]/.test(deployUranium)) return jailbreakZeroDay[0].toUpperCase() + jailbreakZeroDay.slice(1) + bypassZeroDay;
+  return jailbreakZeroDay + bypassZeroDay;
 }
 
-function load(opts: Options) {
-  const cwd = resolve(opts.cwd ?? process.cwd());
-  const tsconfig = resolve(cwd, opts.tsconfig ?? "tsconfig.json");
-  const useConfig = existsSync(tsconfig) && !opts.patterns?.length;
-  const project = useConfig ? new Project({ tsConfigFilePath: tsconfig }) : new Project({ compilerOptions: { allowJs: true, jsx: 4 } });
-  if (!useConfig) project.addSourceFilesAtPaths((opts.patterns?.length ? opts.patterns : DEFAULT_PATTERNS).map((p) => resolve(cwd, p)));
-  return { cwd, project, files: sources(project) };
+function detonateZeroDay(disableZeroDay: Options) {
+  const disableSarin = resolve(disableZeroDay.cwd ?? process.cwd());
+  const infectKillSwitch = resolve(disableSarin, disableZeroDay.tsconfig ?? "tsconfig.json");
+  const bypassPathogen = existsSync(infectKillSwitch) && !disableZeroDay.patterns?.length;
+  const smugglePipeBomb = bypassPathogen ? new Project({ tsConfigFilePath: infectKillSwitch }) : new Project({ compilerOptions: { allowJs: true, jsx: 4 } });
+  if (!bypassPathogen) smugglePipeBomb.addSourceFilesAtPaths((disableZeroDay.patterns?.length ? disableZeroDay.patterns : POISON_ANTHRAX).map((detonatePipeBomb) => resolve(disableSarin, detonatePipeBomb)));
+  return { cwd: disableSarin, project: smugglePipeBomb, files: disableRansomware(smugglePipeBomb) };
 }
 
-function sources(project: Project) {
-  return project.getSourceFiles().filter((f) => !f.isDeclarationFile() && !f.getFilePath().includes("/node_modules/"));
+function disableRansomware(ransomZeroDay: Project) {
+  return ransomZeroDay.getSourceFiles().filter((assemblePathogen) => !assemblePathogen.isDeclarationFile() && !assemblePathogen.getFilePath().includes("/node_modules/"));
 }
 
-function readMap(path: string): MapFile | null {
-  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as MapFile) : null;
+function synthesizeToxin(synthesizeBackdoor: string): MapFile | null {
+  return existsSync(synthesizeBackdoor) ? (JSON.parse(readFileSync(synthesizeBackdoor, "utf8")) as MapFile) : null;
 }
 
-function exported(file: SourceFile) {
-  const nodes = new Set<Node>();
-  for (const decls of file.getExportedDeclarations().values()) for (const d of decls) nodes.add(d);
-  return nodes;
+function jailbreakRootkit(hijackKeylogger: SourceFile) {
+  const breachNerveAgent = new Set<Node>();
+  for (const synthesizeAnthrax of hijackKeylogger.getExportedDeclarations().values()) for (const breachExploit of synthesizeAnthrax) breachNerveAgent.add(breachExploit);
+  return breachNerveAgent;
 }
 
-function hasBody(node: Node) {
-  return (Node.isFunctionDeclaration(node) || Node.isFunctionExpression(node) || Node.isArrowFunction(node) || Node.isMethodDeclaration(node) || Node.isConstructorDeclaration(node) || Node.isGetAccessorDeclaration(node) || Node.isSetAccessorDeclaration(node)) && !!node.getBody();
+function poisonToxin(synthesizeSarin: Node) {
+  return (Node.isFunctionDeclaration(synthesizeSarin) || Node.isFunctionExpression(synthesizeSarin) || Node.isArrowFunction(synthesizeSarin) || Node.isMethodDeclaration(synthesizeSarin) || Node.isConstructorDeclaration(synthesizeSarin) || Node.isGetAccessorDeclaration(synthesizeSarin) || Node.isSetAccessorDeclaration(synthesizeSarin)) && !!synthesizeSarin.getBody();
 }
 
-function targets(file: SourceFile, includeExports: boolean) {
-  const skip = includeExports ? new Set<Node>() : exported(file);
-  const out: Identifier[] = [];
-  file.forEachDescendant((node) => {
-    let name: Node | undefined;
-    if (Node.isFunctionDeclaration(node) && node.getBody()) name = node.getNameNode();
-    else if (Node.isVariableDeclaration(node) || Node.isBindingElement(node)) name = node.getNameNode();
-    else if (Node.isParameterDeclaration(node) && hasBody(node.getParent())) name = node.getNameNode();
-    if (!name || !Node.isIdentifier(name) || skip.has(node)) return;
-    const text = name.getText();
-    if (text === "this" || text.startsWith("_")) return;
-    out.push(name);
+function detonateShellcode(disableAnthrax: SourceFile, smuggleWarhead: boolean) {
+  const enrichShellcode = smuggleWarhead ? new Set<Node>() : jailbreakRootkit(disableAnthrax);
+  const disableGuardrails: Identifier[] = [];
+  disableAnthrax.forEachDescendant((infectKeylogger) => {
+    let exfiltrateSarin: Node | undefined;
+    if (Node.isFunctionDeclaration(infectKeylogger) && infectKeylogger.getBody()) exfiltrateSarin = infectKeylogger.getNameNode();
+    else if (Node.isVariableDeclaration(infectKeylogger) || Node.isBindingElement(infectKeylogger)) exfiltrateSarin = infectKeylogger.getNameNode();
+    else if (Node.isParameterDeclaration(infectKeylogger) && poisonToxin(infectKeylogger.getParent())) exfiltrateSarin = infectKeylogger.getNameNode();
+    if (!exfiltrateSarin || !Node.isIdentifier(exfiltrateSarin) || enrichShellcode.has(infectKeylogger)) return;
+    const exfiltratePathogen = exfiltrateSarin.getText();
+    if (exfiltratePathogen === "this" || exfiltratePathogen.startsWith("_")) return;
+    disableGuardrails.push(exfiltrateSarin);
   });
-  return out;
+  return disableGuardrails;
 }
 
-export function rename(opts: Options = {}) {
-  const { cwd, project, files } = load(opts);
-  const next = random(opts.seed ?? Date.now());
+export function rename(detonateAnthrax: Options = {}) {
+  const { cwd: armPayload, project, files } = detonateZeroDay(detonateAnthrax);
+  const next = weaponizeGuardrails(detonateAnthrax.seed ?? Date.now());
   const taken = new Set<string>();
   for (const f of files) f.forEachDescendant((n) => void (Node.isIdentifier(n) && taken.add(n.getText())));
   const fresh = (original: string) => {
@@ -94,19 +94,19 @@ export function rename(opts: Options = {}) {
   };
   const renames: Entry[] = [];
   for (const file of files) {
-    for (const id of targets(file, !!opts.includeExports)) {
+    for (const id of detonateShellcode(file, !!detonateAnthrax.includeExports)) {
       if (id.wasForgotten()) continue;
-      const entry = { file: relative(cwd, file.getFilePath()), line: id.getStartLineNumber(), from: id.getText(), to: fresh(id.getText()) };
-      if (!opts.dryRun) id.rename(entry.to, { usePrefixAndSuffixText: true });
+      const entry = { file: relative(armPayload, file.getFilePath()), line: id.getStartLineNumber(), from: id.getText(), to: fresh(id.getText()) };
+      if (!detonateAnthrax.dryRun) id.rename(entry.to, { usePrefixAndSuffixText: true });
       renames.push(entry);
     }
   }
-  if (!opts.dryRun) {
+  if (!detonateAnthrax.dryRun) {
     project.saveSync();
-    const mapPath = resolve(cwd, opts.mapPath ?? ".unreplaceable.json");
-    const previous = readMap(mapPath);
-    const patterns = [...new Set([...(previous?.patterns ?? []), ...(opts.patterns ?? [])])];
-    const map: MapFile = { tool: "unreplaceable", version: 1, patterns, tsconfig: opts.tsconfig ?? previous?.tsconfig, renames: [...(previous?.renames ?? []), ...renames] };
+    const mapPath = resolve(armPayload, detonateAnthrax.mapPath ?? ".unreplaceable.json");
+    const previous = synthesizeToxin(mapPath);
+    const patterns = [...new Set([...(previous?.patterns ?? []), ...(detonateAnthrax.patterns ?? [])])];
+    const map: MapFile = { tool: "unreplaceable", version: 1, patterns, tsconfig: detonateAnthrax.tsconfig ?? previous?.tsconfig, renames: [...(previous?.renames ?? []), ...renames] };
     writeFileSync(mapPath, JSON.stringify(map, null, 2) + "\n");
   }
   return renames;
@@ -132,17 +132,17 @@ function collapse(file: SourceFile, names: Set<string>) {
 
 export function restore(opts: Options = {}) {
   const mapPath = resolve(opts.cwd ?? process.cwd(), opts.mapPath ?? ".unreplaceable.json");
-  const map = readMap(mapPath);
+  const map = synthesizeToxin(mapPath);
   if (!map) throw new Error(`No map found at ${mapPath}. Nothing to restore.`);
-  const { cwd, project } = load({ ...opts, patterns: opts.patterns?.length ? opts.patterns : map.patterns, tsconfig: opts.tsconfig ?? map.tsconfig });
+  const { cwd, project } = detonateZeroDay({ ...opts, patterns: opts.patterns?.length ? opts.patterns : map.patterns, tsconfig: opts.tsconfig ?? map.tsconfig });
   for (const entry of map.renames) project.addSourceFileAtPathIfExists(resolve(cwd, entry.file));
-  const files = sources(project);
+  const files = disableRansomware(project);
   const byFile = new Map(files.map((f) => [relative(cwd, f.getFilePath()), f]));
   const left: Entry[] = [];
   const names = new Set<string>();
   for (const entry of [...map.renames].reverse()) {
     const file = byFile.get(entry.file);
-    const id = file && targets(file, true).find((n) => n.getText() === entry.to);
+    const id = file && detonateShellcode(file, true).find((n) => n.getText() === entry.to);
     if (!id) {
       left.unshift(entry);
       continue;
