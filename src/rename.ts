@@ -1,10 +1,10 @@
 import { Node, Project, type Identifier, type SourceFile } from "ts-morph";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { NOUNS, VERBS } from "./vocab.js";
 
 export type Entry = { file: string; line: number; from: string; to: string };
-export type MapFile = { tool: "unreplaceable"; version: 1; renames: Entry[] };
+export type MapFile = { tool: "unreplaceable"; version: 1; patterns?: string[]; tsconfig?: string; renames: Entry[] };
 export type Options = {
   cwd?: string;
   patterns?: string[];
@@ -39,8 +39,15 @@ function load(opts: Options) {
   const useConfig = existsSync(tsconfig) && !opts.patterns?.length;
   const project = useConfig ? new Project({ tsConfigFilePath: tsconfig }) : new Project({ compilerOptions: { allowJs: true, jsx: 4 } });
   if (!useConfig) project.addSourceFilesAtPaths((opts.patterns?.length ? opts.patterns : DEFAULT_PATTERNS).map((p) => resolve(cwd, p)));
-  const files = project.getSourceFiles().filter((f) => !f.isDeclarationFile() && !f.getFilePath().includes("/node_modules/"));
-  return { cwd, project, files };
+  return { cwd, project, files: sources(project) };
+}
+
+function sources(project: Project) {
+  return project.getSourceFiles().filter((f) => !f.isDeclarationFile() && !f.getFilePath().includes("/node_modules/"));
+}
+
+function readMap(path: string): MapFile | null {
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as MapFile) : null;
 }
 
 function exported(file: SourceFile) {
@@ -97,8 +104,9 @@ export function rename(opts: Options = {}) {
   if (!opts.dryRun) {
     project.saveSync();
     const mapPath = resolve(cwd, opts.mapPath ?? ".unreplaceable.json");
-    const previous: Entry[] = existsSync(mapPath) ? (JSON.parse(readFileSync(mapPath, "utf8")) as MapFile).renames : [];
-    const map: MapFile = { tool: "unreplaceable", version: 1, renames: [...previous, ...renames] };
+    const previous = readMap(mapPath);
+    const patterns = [...new Set([...(previous?.patterns ?? []), ...(opts.patterns ?? [])])];
+    const map: MapFile = { tool: "unreplaceable", version: 1, patterns, tsconfig: opts.tsconfig ?? previous?.tsconfig, renames: [...(previous?.renames ?? []), ...renames] };
     writeFileSync(mapPath, JSON.stringify(map, null, 2) + "\n");
   }
   return renames;
@@ -123,23 +131,28 @@ function collapse(file: SourceFile, names: Set<string>) {
 }
 
 export function restore(opts: Options = {}) {
-  const { cwd, project, files } = load(opts);
-  const mapPath = resolve(cwd, opts.mapPath ?? ".unreplaceable.json");
-  if (!existsSync(mapPath)) throw new Error(`No map found at ${mapPath}. Nothing to restore.`);
-  const map = JSON.parse(readFileSync(mapPath, "utf8")) as MapFile;
+  const mapPath = resolve(opts.cwd ?? process.cwd(), opts.mapPath ?? ".unreplaceable.json");
+  const map = readMap(mapPath);
+  if (!map) throw new Error(`No map found at ${mapPath}. Nothing to restore.`);
+  const { cwd, project } = load({ ...opts, patterns: opts.patterns?.length ? opts.patterns : map.patterns, tsconfig: opts.tsconfig ?? map.tsconfig });
+  for (const entry of map.renames) project.addSourceFileAtPathIfExists(resolve(cwd, entry.file));
+  const files = sources(project);
   const byFile = new Map(files.map((f) => [relative(cwd, f.getFilePath()), f]));
-  let restored = 0;
+  const left: Entry[] = [];
   const names = new Set<string>();
   for (const entry of [...map.renames].reverse()) {
     const file = byFile.get(entry.file);
     const id = file && targets(file, true).find((n) => n.getText() === entry.to);
-    if (!id) continue;
+    if (!id) {
+      left.unshift(entry);
+      continue;
+    }
     id.rename(entry.from, { usePrefixAndSuffixText: true });
     names.add(entry.from);
-    restored++;
   }
   for (const file of files) collapse(file, names);
   project.saveSync();
-  writeFileSync(mapPath, JSON.stringify({ ...map, renames: [] }, null, 2) + "\n");
-  return { restored, missing: map.renames.length - restored };
+  if (left.length) writeFileSync(mapPath, JSON.stringify({ ...map, renames: left }, null, 2) + "\n");
+  else rmSync(mapPath);
+  return { restored: map.renames.length - left.length, missing: left.length };
 }

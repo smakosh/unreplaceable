@@ -52,7 +52,7 @@ const opts = {
 try {
   if (values.restore) {
     const { restored, missing } = restore(opts);
-    console.log(`Restored ${restored} name${restored === 1 ? "" : "s"}.${missing ? ` ${missing} could not be found (edited since?).` : ""}`);
+    console.log(`Restored ${restored} name${restored === 1 ? "" : "s"}.${missing ? ` ${missing} could not be found (renamed or deleted since?) and stay in the map.` : ""}`);
   } else {
     const renames = rename(opts);
     for (const r of renames) console.log(`${r.file}:${r.line}  ${r.from} -> ${r.to}`);

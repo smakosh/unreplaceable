@@ -43,7 +43,7 @@ Commit your work first. It edits files in place.
 - Uses the TypeScript language service (via [ts-morph](https://ts-morph.com)) to rename, so every reference, import and shorthand property is updated across files. Works on `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.cjs`.
 - Renames functions, variables, parameters and destructured names. Exports, `_`-prefixed names, `.d.ts` files and `node_modules` are left alone.
 - Keeps the shape of each name: `camelCase` stays camel, `PascalCase` stays Pascal (React components keep working), `UPPER_SNAKE` stays upper snake.
-- Records every rename in `.unreplaceable.json`. `--restore` replays it backwards and gives you your original source back byte for byte.
+- Records every rename, plus the globs and tsconfig you used, in `.unreplaceable.json`. A bare `--restore` replays it backwards on the same files and gives you your original source back byte for byte. Names it can't find (because you edited them since) stay in the map; the file is deleted once everything is restored.
 
 Tested on a real 1,000-identifier React and Bun app: it still typechecks after renaming, and the restore is identical to the original.
 

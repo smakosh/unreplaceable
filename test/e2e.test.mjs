@@ -71,6 +71,31 @@ test("renames, still compiles and runs the same, then restores byte for byte", (
   assert.deepEqual(read(dir), Object.values(fixture));
 });
 
+test("a glob run is restored by a bare --restore", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unreplaceable-"));
+  const source = "function greet(name) {\n  const message = `hi ${name}`;\n  return message;\n}\nconsole.log(greet(\"you\"));\n";
+  mkdirSync(join(dir, "lib"));
+  writeFileSync(join(dir, "lib/app.js"), source);
+  execFileSync("node", [cli, "lib/**/*.js"], { cwd: dir });
+  assert.notEqual(readFileSync(join(dir, "lib/app.js"), "utf8"), source);
+  execFileSync("node", [cli, "--restore"], { cwd: dir });
+  assert.equal(readFileSync(join(dir, "lib/app.js"), "utf8"), source);
+  assert.equal(existsSync(join(dir, ".unreplaceable.json")), false, "an empty map is removed");
+});
+
+test("entries that cannot be found stay in the map", () => {
+  const dir = setup();
+  execFileSync("node", [cli, "--seed", "1"], { cwd: dir });
+  const map = JSON.parse(readFileSync(join(dir, ".unreplaceable.json"), "utf8"));
+  const gone = map.renames.find((r) => r.file === "src/index.ts");
+  const file = join(dir, gone.file);
+  writeFileSync(file, readFileSync(file, "utf8").replaceAll(gone.to, "handEdited"));
+  const out = execFileSync("node", [cli, "--restore"], { cwd: dir, encoding: "utf8" });
+  assert.match(out, /1 could not be found/);
+  const left = JSON.parse(readFileSync(join(dir, ".unreplaceable.json"), "utf8")).renames;
+  assert.deepEqual(left.map((r) => r.to), [gone.to]);
+});
+
 test("--dry-run writes nothing", () => {
   const dir = setup();
   const out = execFileSync("node", [cli, "--dry-run"], { cwd: dir, encoding: "utf8" });
