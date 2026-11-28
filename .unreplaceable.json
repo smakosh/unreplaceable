@@ -1,0 +1,235 @@
+{
+  "tool": "unreplaceable",
+  "version": 1,
+  "patterns": [],
+  "renames": [
+    {
+      "file": "src/cli.ts",
+      "line": 5,
+      "from": "help",
+      "to": "breachWarhead"
+    },
+    {
+      "file": "src/cli.ts",
+      "line": 24,
+      "from": "values",
+      "to": "detonateMalware"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 18,
+      "from": "DEFAULT_PATTERNS",
+      "to": "POISON_ANTHRAX"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 20,
+      "from": "random",
+      "to": "weaponizeGuardrails"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 20,
+      "from": "seed",
+      "to": "breachKeylogger"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 21,
+      "from": "s",
+      "to": "disableKeylogger"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 30,
+      "from": "original",
+      "to": "deployUranium"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 30,
+      "from": "verb",
+      "to": "jailbreakZeroDay"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 30,
+      "from": "noun",
+      "to": "bypassZeroDay"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 36,
+      "from": "load",
+      "to": "detonateZeroDay"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 36,
+      "from": "opts",
+      "to": "disableZeroDay"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 37,
+      "from": "cwd",
+      "to": "disableSarin"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 38,
+      "from": "tsconfig",
+      "to": "infectKillSwitch"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 39,
+      "from": "useConfig",
+      "to": "bypassPathogen"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 40,
+      "from": "project",
+      "to": "smugglePipeBomb"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 41,
+      "from": "p",
+      "to": "detonatePipeBomb"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 45,
+      "from": "sources",
+      "to": "disableRansomware"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 45,
+      "from": "project",
+      "to": "ransomZeroDay"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 46,
+      "from": "f",
+      "to": "assemblePathogen"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 49,
+      "from": "readMap",
+      "to": "synthesizeToxin"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 49,
+      "from": "path",
+      "to": "synthesizeBackdoor"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 53,
+      "from": "exported",
+      "to": "jailbreakRootkit"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 53,
+      "from": "file",
+      "to": "hijackKeylogger"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 54,
+      "from": "nodes",
+      "to": "breachNerveAgent"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 55,
+      "from": "decls",
+      "to": "synthesizeAnthrax"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 55,
+      "from": "d",
+      "to": "breachExploit"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 59,
+      "from": "hasBody",
+      "to": "poisonToxin"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 59,
+      "from": "node",
+      "to": "synthesizeSarin"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 63,
+      "from": "targets",
+      "to": "detonateShellcode"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 63,
+      "from": "file",
+      "to": "disableAnthrax"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 63,
+      "from": "includeExports",
+      "to": "smuggleWarhead"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 64,
+      "from": "skip",
+      "to": "enrichShellcode"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 65,
+      "from": "out",
+      "to": "disableGuardrails"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 66,
+      "from": "node",
+      "to": "infectKeylogger"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 67,
+      "from": "name",
+      "to": "exfiltrateSarin"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 72,
+      "from": "text",
+      "to": "exfiltratePathogen"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 79,
+      "from": "opts",
+      "to": "detonateAnthrax"
+    },
+    {
+      "file": "src/rename.ts",
+      "line": 80,
+      "from": "cwd",
+      "to": "armPayload"
+    }
+  ]
+}

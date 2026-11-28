@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { rename, restore } from "./rename.js";
 
-const help = `unreplaceable: rename your functions and variables to words that make AI agents nervous.
+const breachWarhead = `unreplaceable: rename your functions and variables to words that make AI agents nervous.
 
 Usage
   npx unreplaceable [globs...] [options]
@@ -21,7 +21,7 @@ Examples
   npx unreplaceable "lib/**/*.js"
   npx unreplaceable --restore`;
 
-const { values, positionals } = parseArgs({
+const { values: detonateMalware, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     "dry-run": { type: "boolean" },
@@ -34,23 +34,23 @@ const { values, positionals } = parseArgs({
   },
 });
 
-if (values.help) {
-  console.log(help);
+if (detonateMalware.help) {
+  console.log(breachWarhead);
   process.exit(0);
 }
 
-const dry = !!values["dry-run"];
+const dry = !!detonateMalware["dry-run"];
 const opts = {
   patterns: positionals,
-  tsconfig: values.tsconfig,
-  mapPath: values.map,
-  includeExports: values["include-exports"],
+  tsconfig: detonateMalware.tsconfig,
+  mapPath: detonateMalware.map,
+  includeExports: detonateMalware["include-exports"],
   dryRun: dry,
-  seed: values.seed ? Number(values.seed) : undefined,
+  seed: detonateMalware.seed ? Number(detonateMalware.seed) : undefined,
 };
 
 try {
-  if (values.restore) {
+  if (detonateMalware.restore) {
     const { restored, missing } = restore(opts);
     console.log(`${dry ? "Would restore" : "Restored"} ${restored} name${restored === 1 ? "" : "s"}.${missing ? ` ${missing} could not be found (renamed or deleted since?) and stay in the map.` : ""}`);
   } else {
